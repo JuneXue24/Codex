@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>
+<key>CFBundleName</key><string>拾念</string><key>CFBundleDisplayName</key><string>拾念</string>
+<key>CFBundleIdentifier</key><string>studio.shinian.IdeaBox.Share</string><key>CFBundleExecutable</key><string>IdeaBoxShare</string><key>CFBundlePackageType</key><string>XPC!</string>
+<key>CFBundleShortVersionString</key><string>1.0</string><key>CFBundleVersion</key><string>1</string><key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSExtension</key><dict><key>NSExtensionPointIdentifier</key><string>com.apple.share-services</string><key>NSExtensionPrincipalClass</key><string>IdeaBoxShareController</string><key>NSExtensionAttributes</key><dict><key>NSExtensionActivationRule</key><dict><key>NSExtensionActivationSupportsText</key><true/><key>NSExtensionActivationSupportsWebURLWithMaxCount</key><integer>1</integer></dict></dict></dict></dict></plist>

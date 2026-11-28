@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>拾念</string><key>CFBundleDisplayName</key><string>拾念 · IdeaBox</string>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string><key>CFBundleLocalizations</key><array><string>zh_CN</string></array>
+<key>CFBundleExecutable</key><string>IdeaBox</string><key>CFBundleIdentifier</key><string>studio.shinian.IdeaBox</string>
+<key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string><key>CFBundleIconFile</key><string>IdeaBox.icns</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string><key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string><key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+<key>NSAppleEventsUsageDescription</key><string>仅在你启用网页来源记录并唤出捕捉窗口时，读取当前网页地址。</string>
+<key>NSMicrophoneUsageDescription</key><string>录制你主动添加到灵感中的语音。</string>
+<key>NSCalendarsFullAccessUsageDescription</key><string>创建、修改或取消你选定的回顾与行动日历事件。</string>
+<key>NSFaceIDUsageDescription</key><string>验证身份以解锁工作台。</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>拾念快速记录</string><key>CFBundleURLSchemes</key><array><string>ideabox</string></array></dict></array>
+<key>NSServices</key><array><dict><key>NSMenuItem</key><dict><key>default</key><string>用拾念记录所选文字</string></dict>
+<key>NSMessage</key><string>captureSelection</string><key>NSPortName</key><string>拾念</string><key>NSSendTypes</key><array><string>public.utf8-plain-text</string><string>NSStringPboardType</string></array></dict></array>
+</dict></plist>
