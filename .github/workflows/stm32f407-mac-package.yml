@@ -1,0 +1,59 @@
+name: Package STM32F407 Studio for Apple Silicon
+on:
+  push:
+    branches: [build/stm32f407-studio-0.5.0-mac]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and sign the Mac application
+        working-directory: STM32F407-Studio/Source
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$RUNNER_TEMP/swift-build"
+          dest="$RUNNER_TEMP/release/STM32F407-Studio"
+          swift build --triple arm64-apple-macosx14.0 -c release --scratch-path "$scratch"
+          bin="$(swift build --triple arm64-apple-macosx14.0 -c release --scratch-path "$scratch" --show-bin-path)"
+          LAB_BIN_DIR="$bin" bash Scripts/package-app.sh "$dest"
+          lipo -verify_arch arm64 "$dest/STM32 Virtual Lab.app/Contents/MacOS/STM32VirtualLab"
+          cp -R ../AGENTS.md ../Modules ../使用说明.md "$dest/"
+          cp -R . "$dest/Source"
+          cp Sources/LabCore/Resources/BoardViewer.html "$dest/"
+          python3 - "$dest" <<'PY'
+          import base64, pathlib, re, sys
+          dest = pathlib.Path(sys.argv[1])
+          page = (dest / 'BoardViewer.html').read_text()
+          glb = base64.b64decode(re.search(r'<script id="glb" type="application/octet-stream">([^<]+)</script>', page)[1], validate=True)
+          assert glb[:4] == b'glTF' and len(glb) == int.from_bytes(glb[8:12], 'little')
+          (dest / 'STM32F407-V3.2.1.glb').write_bytes(glb)
+          PY
+          zipfile="$RUNNER_TEMP/STM32F407-Studio-0.5.0-Mac.zip"
+          ditto --norsrc -c -k --keepParent "$dest" "$zipfile"
+          unzip -tq "$zipfile"
+          ditto -x -k "$zipfile" "$RUNNER_TEMP/recheck"
+          app="$RUNNER_TEMP/recheck/STM32F407-Studio/STM32 Virtual Lab.app"
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/Helpers/stm32-lab-check" --self-test "$app/Contents/Resources/board-fixture.elf"
+      - name: Store verified archive as a Git blob
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zipfile="$RUNNER_TEMP/STM32F407-Studio-0.5.0-Mac.zip"
+          python3 - "$zipfile" > "$RUNNER_TEMP/blob.json" <<'PY'
+          import base64, json, pathlib, sys
+          print(json.dumps(dict(encoding="base64",content=base64.b64encode(pathlib.Path(sys.argv[1]).read_bytes()).decode())))
+          PY
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input "$RUNNER_TEMP/blob.json" --jq .sha)"
+          test "$sha" = "$(git hash-object "$zipfile")"
+          echo "PACKAGE_BLOB=$sha"
+          echo "PACKAGE_BYTES=$(stat -f %z "$zipfile")"
+          shasum -a 256 "$zipfile"
