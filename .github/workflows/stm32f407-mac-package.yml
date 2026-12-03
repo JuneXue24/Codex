@@ -22,7 +22,7 @@ jobs:
           swift build --triple arm64-apple-macosx14.0 -c release --scratch-path "$scratch"
           bin="$(swift build --triple arm64-apple-macosx14.0 -c release --scratch-path "$scratch" --show-bin-path)"
           LAB_BIN_DIR="$bin" bash Scripts/package-app.sh "$dest"
-          lipo -verify_arch arm64 "$dest/STM32 Virtual Lab.app/Contents/MacOS/STM32VirtualLab"
+          lipo "$dest/STM32 Virtual Lab.app/Contents/MacOS/STM32VirtualLab" -verify_arch arm64
           cp -R ../AGENTS.md ../Modules ../使用说明.md "$dest/"
           cp -R . "$dest/Source"
           cp Sources/LabCore/Resources/BoardViewer.html "$dest/"
