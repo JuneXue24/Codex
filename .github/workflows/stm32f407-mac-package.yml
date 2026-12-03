@@ -41,6 +41,20 @@ jobs:
           app="$RUNNER_TEMP/recheck/STM32F407-Studio/STM32 Virtual Lab.app"
           codesign --verify --deep --strict "$app"
           "$app/Contents/Helpers/stm32-lab-check" --self-test "$app/Contents/Resources/board-fixture.elf"
+      - name: Run firmware regressions on Renode 1.17.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 'https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.osx-arm64-portable.dmg' -o "$RUNNER_TEMP/renode.dmg"
+          echo "4582bf2e2e7b9e413559dac9c87839cd4067c7da37890765011c692e44561e60  $RUNNER_TEMP/renode.dmg" | shasum -a 256 -c -
+          mkdir "$RUNNER_TEMP/renode-volume"
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/renode-volume" "$RUNNER_TEMP/renode.dmg"
+          app="$RUNNER_TEMP/recheck/STM32F407-Studio/STM32 Virtual Lab.app"
+          check="$app/Contents/Helpers/stm32-lab-check"
+          renode="$RUNNER_TEMP/renode-volume/Renode.app"
+          "$check" "$renode" "$app/Contents/Resources/board-fixture.elf" --fixture
+          "$check" "$renode" "$app/Contents/Resources/peripheral-demo.elf" --peripherals
+          "$check" "$renode" "$app/Contents/Resources/lesson-demo.elf" --lessons
       - name: Store verified archive as a Git blob
         shell: bash
         env:
